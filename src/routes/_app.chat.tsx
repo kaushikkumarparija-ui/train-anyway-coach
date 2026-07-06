@@ -77,7 +77,7 @@ function ChatPage() {
       })
       .select()
       .single();
-    if (coachRow) setMessages((m) => [...m, coachRow as Message]);
+    if (coachRow) setMessages((m) => [...m, coachRow as unknown as Message]);
     setSending(false);
   }
 
