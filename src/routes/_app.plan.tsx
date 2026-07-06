@@ -11,12 +11,28 @@ export const Route = createFileRoute("/_app/plan")({
   component: PlanPage,
 });
 
+// DB shape (our Supabase schema): exercises are stored as ids + sets/reps;
+// names/thumbnails come from the exercises library table.
+type ExerciseRef = { id: string; sets?: number; reps?: string | number };
+type DbSession = {
+  id: string;
+  scheduled_date: string;
+  title: string;
+  duration_min: number;
+  intensity: string;
+  status: string | null;
+  rpe: string | null;
+  exercise_ids: ExerciseRef[] | null;
+  fallback: { duration_min?: number; exercises?: ExerciseRef[] } | null;
+};
 type Session = {
   id: string;
   date: string;
   title: string;
   duration_min: number;
   intensity: string;
+  status: string | null;
+  rpe: string | null;
   exercises: SessionCardType["exercises"];
   short_version: { duration_min?: number; exercises?: SessionCardType["exercises"] };
 };
@@ -40,14 +56,45 @@ function PlanPage() {
     const start = startOfWeek(new Date());
     const end = new Date(start);
     end.setDate(end.getDate() + 7);
-    supabase
-      .from("sessions")
-      .select("*")
-      .eq("user_id", user.id)
-      .gte("date", start.toISOString().slice(0, 10))
-      .lt("date", end.toISOString().slice(0, 10))
-      .order("date", { ascending: true })
-      .then(({ data }) => setSessions((data as unknown as Session[]) ?? []));
+    (async () => {
+      const [{ data: rows }, { data: lib }] = await Promise.all([
+        supabase
+          .from("sessions")
+          .select("*")
+          .eq("user_id", user.id)
+          .gte("scheduled_date", start.toISOString().slice(0, 10))
+          .lt("scheduled_date", end.toISOString().slice(0, 10))
+          .order("scheduled_date", { ascending: true }),
+        supabase.from("exercises").select("id,name,image_url"),
+      ]);
+      const byId = new Map(
+        ((lib ?? []) as { id: string; name: string | null; image_url: string | null }[]).map(
+          (e) => [e.id, e],
+        ),
+      );
+      const toDisplay = (refs: ExerciseRef[] | null | undefined) =>
+        (refs ?? []).map((r) => ({
+          name: byId.get(r.id)?.name ?? r.id,
+          detail: r.sets ? `${r.sets} × ${r.reps ?? ""}`.trim() : undefined,
+          thumbnail: byId.get(r.id)?.image_url ?? undefined,
+        }));
+      setSessions(
+        (((rows ?? []) as unknown) as DbSession[]).map((s) => ({
+          id: s.id,
+          date: s.scheduled_date,
+          title: s.title,
+          duration_min: s.duration_min,
+          intensity: s.intensity,
+          status: s.status,
+          rpe: s.rpe,
+          exercises: toDisplay(s.exercise_ids),
+          short_version: {
+            duration_min: s.fallback?.duration_min ?? 10,
+            exercises: s.fallback?.exercises?.length ? toDisplay(s.fallback.exercises) : undefined,
+          },
+        })),
+      );
+    })();
   }, [user]);
 
   return (
@@ -139,6 +186,10 @@ function PlanPage() {
                     }}
                     userId={user!.id}
                     sessionId={s.id}
+                    initialStatus={
+                      s.status && s.status !== "planned" ? (s.status as "done" | "partial" | "skipped") : null
+                    }
+                    initialRpe={(s.rpe as "too_easy" | "just_right" | "too_hard" | null) ?? null}
                   />
                 </div>
               </div>

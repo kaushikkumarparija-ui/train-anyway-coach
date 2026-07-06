@@ -11,26 +11,36 @@ type Props = {
   card: SessionCardType;
   userId: string;
   sessionId?: string; // optional DB id when card comes from sessions table
+  initialStatus?: Status | null;
+  initialRpe?: Rpe | null;
 };
 
-export function SessionCard({ card, userId, sessionId }: Props) {
-  const [status, setStatus] = useState<Status | null>(null);
-  const [rpe, setRpe] = useState<Rpe | null>(null);
+export function SessionCard({ card, userId, sessionId, initialStatus = null, initialRpe = null }: Props) {
+  const [status, setStatus] = useState<Status | null>(initialStatus);
+  const [rpe, setRpe] = useState<Rpe | null>(initialRpe);
   const [note, setNote] = useState("");
   const [expanded, setExpanded] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(Boolean(initialStatus));
   const [saving, setSaving] = useState(false);
 
   async function save(nextStatus: Status, nextRpe: Rpe | null, nextNote: string) {
+    // Logs live on the sessions row itself (status/rpe/note) — no separate log table.
+    const id = sessionId ?? card.id;
+    if (!id) {
+      toast.error("This card isn't linked to a session yet");
+      return;
+    }
     setSaving(true);
-    const { error } = await supabase.from("session_logs").insert({
-      user_id: userId,
-      session_id: sessionId ?? null,
-      session_ref: card.id ?? card.title,
-      status: nextStatus,
-      rpe: nextRpe,
-      note: nextNote || null,
-    });
+    const { error } = await supabase
+      .from("sessions")
+      .update({
+        status: nextStatus,
+        rpe: nextRpe,
+        note: nextNote || null,
+        completed_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .eq("user_id", userId);
     setSaving(false);
     if (error) {
       toast.error("Couldn't save log");

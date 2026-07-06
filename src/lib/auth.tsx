@@ -35,5 +35,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export const useAuth = () => useContext(Ctx);
 
-export const DEMO_EMAIL = "demo@trainanyway.app";
-export const DEMO_PASSWORD = "TrainAnyway!2026";
+export const DEMO_EMAIL = "test@trainanyway.app";
+export const DEMO_PASSWORD = "TrainAnyway#Test1";

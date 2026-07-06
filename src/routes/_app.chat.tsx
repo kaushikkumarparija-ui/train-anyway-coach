@@ -48,6 +48,8 @@ function ChatPage() {
     setInput("");
     setSending(true);
 
+    // The coach workflow (n8n) persists both sides of the conversation —
+    // the app only renders. Writing here too would duplicate every message.
     const optimistic: Message = {
       id: `tmp-${Date.now()}`,
       role: "user",
@@ -57,27 +59,17 @@ function ChatPage() {
     };
     setMessages((m) => [...m, optimistic]);
 
-    const { data: userRow } = await supabase
-      .from("messages")
-      .insert({ user_id: user.id, role: "user", content: text })
-      .select()
-      .single();
-    if (userRow) {
-      setMessages((m) => m.map((x) => (x.id === optimistic.id ? (userRow as unknown as Message) : x)));
-    }
-
     const reply = await postToCoach(user.id, text);
-    const { data: coachRow } = await supabase
-      .from("messages")
-      .insert({
-        user_id: user.id,
+    setMessages((m) => [
+      ...m,
+      {
+        id: `tmp-coach-${Date.now()}`,
         role: "coach",
         content: reply.reply,
         cards: reply.cards ?? [],
-      })
-      .select()
-      .single();
-    if (coachRow) setMessages((m) => [...m, coachRow as unknown as Message]);
+        created_at: new Date().toISOString(),
+      },
+    ]);
     setSending(false);
   }
 

@@ -10,7 +10,13 @@ export const Route = createFileRoute("/_app/progress")({
 });
 
 type Log = { id: string; status: string; logged_at: string };
-type Water = { id: string; ml: number; logged_at: string };
+type Water = { id: string; amount_ml: number; logged_at: string };
+type SessionRow = {
+  id: string;
+  status: string | null;
+  scheduled_date: string | null;
+  completed_at: string | null;
+};
 
 function weekKey(d: Date) {
   const s = new Date(d);
@@ -35,40 +41,44 @@ function ProgressPage() {
     if (!user) return;
     const since = new Date();
     since.setDate(since.getDate() - 70);
-    const sinceIso = since.toISOString();
+    const startDate = since.toISOString().slice(0, 10);
+
+    // One sessions query drives both "planned" and "completed" (status lives on the row).
     supabase
-      .from("session_logs")
-      .select("id, status, logged_at")
+      .from("sessions")
+      .select("id, status, scheduled_date, completed_at")
       .eq("user_id", user.id)
-      .gte("logged_at", sinceIso)
-      .order("logged_at", { ascending: false })
-      .then(({ data }) => setLogs((data as Log[]) ?? []));
+      .gte("scheduled_date", startDate)
+      .then(({ data }) => {
+        const rows = ((data ?? []) as unknown) as SessionRow[];
+        const map: Record<string, number> = {};
+        rows.forEach((s) => {
+          if (!s.scheduled_date) return;
+          const k = weekKey(new Date(s.scheduled_date + "T00:00:00"));
+          map[k] = (map[k] ?? 0) + 1;
+        });
+        setPlannedByWeek(map);
+        setLogs(
+          rows
+            .filter((s) => s.status && s.status !== "planned")
+            .map((s) => ({
+              id: s.id,
+              status: s.status as string,
+              logged_at: s.completed_at ?? `${s.scheduled_date}T12:00:00Z`,
+            })),
+        );
+      });
 
     const startToday = new Date();
     startToday.setHours(0, 0, 0, 0);
     supabase
       .from("water_logs")
-      .select("id, ml, logged_at")
+      .select("id, amount_ml, logged_at")
       .eq("user_id", user.id)
       .gte("logged_at", startToday.toISOString())
       .then(({ data }) =>
-        setWaterToday(((data as Water[]) ?? []).reduce((sum, w) => sum + w.ml, 0)),
+        setWaterToday((((data ?? []) as unknown) as Water[]).reduce((sum, w) => sum + w.amount_ml, 0)),
       );
-
-    const startDate = since.toISOString().slice(0, 10);
-    supabase
-      .from("sessions")
-      .select("date")
-      .eq("user_id", user.id)
-      .gte("date", startDate)
-      .then(({ data }) => {
-        const map: Record<string, number> = {};
-        (data ?? []).forEach((s: { date: string }) => {
-          const k = weekKey(new Date(s.date + "T00:00:00"));
-          map[k] = (map[k] ?? 0) + 1;
-        });
-        setPlannedByWeek(map);
-      });
   }, [user]);
 
   async function addWater() {
@@ -76,7 +86,7 @@ function ProgressPage() {
     setSaving(true);
     const { error } = await supabase
       .from("water_logs")
-      .insert({ user_id: user.id, ml: 250 });
+      .insert({ user_id: user.id, amount_ml: 250 });
     setSaving(false);
     if (!error) setWaterToday((w) => w + 250);
   }

@@ -10,12 +10,13 @@ export const Route = createFileRoute("/_app/settings")({
   component: SettingsPage,
 });
 
+const TELEGRAM_BOT = "Kaushikiii_bot";
+
 type Profile = {
-  id: string;
-  username: string | null;
-  telegram_connected: boolean;
-  quiet_hours_start: string | null;
-  quiet_hours_end: string | null;
+  user_id: string;
+  name: string | null;
+  telegram_chat_id: string | null;
+  quiet_hours: { start?: string; end?: string } | null;
 };
 
 function SettingsPage() {
@@ -27,22 +28,32 @@ function SettingsPage() {
     if (!user) return;
     supabase
       .from("profiles")
-      .select("*")
-      .eq("id", user.id)
+      .select("user_id, name, telegram_chat_id, quiet_hours")
+      .eq("user_id", user.id)
       .maybeSingle()
-      .then(({ data }) => setProfile(data as Profile | null));
+      .then(({ data }) => setProfile((data as unknown) as Profile | null));
   }, [user]);
 
+  const telegramConnected = Boolean(profile?.telegram_chat_id);
+
   async function toggleTelegram() {
-    if (!user || !profile) return;
-    const next = !profile.telegram_connected;
-    const { error } = await supabase
-      .from("profiles")
-      .update({ telegram_connected: next })
-      .eq("id", user.id);
+    if (!user) return;
+    if (telegramConnected) {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ telegram_chat_id: null })
+        .eq("user_id", user.id);
+      if (error) return toast.error(error.message);
+      setProfile((p) => (p ? { ...p, telegram_chat_id: null } : p));
+      toast.success("Telegram disconnected");
+      return;
+    }
+    // One-time token -> deep link; the bot's /start handler completes the link.
+    const token = crypto.randomUUID().replace(/-/g, "");
+    const { error } = await supabase.from("link_tokens").insert({ token, user_id: user.id });
     if (error) return toast.error(error.message);
-    setProfile({ ...profile, telegram_connected: next });
-    toast.success(next ? "Telegram connected" : "Telegram disconnected");
+    window.open(`https://t.me/${TELEGRAM_BOT}?start=${token}`, "_blank");
+    toast.info("Opening Telegram — press Start to finish connecting");
   }
 
   async function signOut() {
@@ -60,7 +71,7 @@ function SettingsPage() {
       <section className="mb-4 rounded-2xl border border-border/60 bg-surface/60 p-4 shadow-card">
         <p className="text-xs text-muted-foreground">Signed in as</p>
         <p className="mt-1 truncate font-display text-lg font-bold">
-          {profile?.username ?? user?.email}
+          {profile?.name ?? user?.email}
         </p>
         <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
       </section>
@@ -73,7 +84,7 @@ function SettingsPage() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold">Telegram</p>
             <p className="text-[11px] text-muted-foreground">
-              {profile?.telegram_connected
+              {telegramConnected
                 ? "Chat with your coach from Telegram"
                 : "Get nudges without opening the app"}
             </p>
@@ -81,12 +92,12 @@ function SettingsPage() {
           <button
             onClick={toggleTelegram}
             className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-              profile?.telegram_connected
+              telegramConnected
                 ? "bg-success text-success-foreground"
                 : "gradient-primary text-primary-foreground shadow-glow"
             }`}
           >
-            {profile?.telegram_connected ? (
+            {telegramConnected ? (
               <span className="inline-flex items-center gap-1">
                 <Check className="h-3 w-3" /> Connected
               </span>
@@ -107,7 +118,7 @@ function SettingsPage() {
             <p className="text-[11px] text-muted-foreground">No coach messages during this window</p>
           </div>
           <p className="font-display text-sm font-bold tabular-nums">
-            {profile?.quiet_hours_start ?? "—"} → {profile?.quiet_hours_end ?? "—"}
+            {profile?.quiet_hours?.start ?? "—"} → {profile?.quiet_hours?.end ?? "—"}
           </p>
         </div>
       </section>
