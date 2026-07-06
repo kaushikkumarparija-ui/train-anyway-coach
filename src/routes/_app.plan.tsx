@@ -47,7 +47,7 @@ function PlanPage() {
       .gte("date", start.toISOString().slice(0, 10))
       .lt("date", end.toISOString().slice(0, 10))
       .order("date", { ascending: true })
-      .then(({ data }) => setSessions((data as Session[]) ?? []));
+      .then(({ data }) => setSessions((data as unknown as Session[]) ?? []));
   }, [user]);
 
   return (

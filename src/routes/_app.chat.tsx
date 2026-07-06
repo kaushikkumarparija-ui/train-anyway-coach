@@ -34,7 +34,7 @@ function ChatPage() {
       .eq("user_id", user.id)
       .order("created_at", { ascending: true })
       .limit(200)
-      .then(({ data }) => setMessages((data as Message[]) ?? []));
+      .then(({ data }) => setMessages((data as unknown as Message[]) ?? []));
   }, [user]);
 
   useEffect(() => {
@@ -63,7 +63,7 @@ function ChatPage() {
       .select()
       .single();
     if (userRow) {
-      setMessages((m) => m.map((x) => (x.id === optimistic.id ? (userRow as Message) : x)));
+      setMessages((m) => m.map((x) => (x.id === optimistic.id ? (userRow as unknown as Message) : x)));
     }
 
     const reply = await postToCoach(user.id, text);
