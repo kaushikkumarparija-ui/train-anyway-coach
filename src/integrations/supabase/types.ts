@@ -14,7 +14,158 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      messages: {
+        Row: {
+          cards: Json
+          content: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          cards?: Json
+          content?: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          cards?: Json
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          id: string
+          quiet_hours_end: string | null
+          quiet_hours_start: string | null
+          telegram_connected: boolean
+          username: string | null
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          telegram_connected?: boolean
+          username?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          telegram_connected?: boolean
+          username?: string | null
+        }
+        Relationships: []
+      }
+      session_logs: {
+        Row: {
+          id: string
+          logged_at: string
+          note: string | null
+          rpe: string | null
+          session_id: string | null
+          session_ref: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          logged_at?: string
+          note?: string | null
+          rpe?: string | null
+          session_id?: string | null
+          session_ref?: string | null
+          status: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          logged_at?: string
+          note?: string | null
+          rpe?: string | null
+          session_id?: string | null
+          session_ref?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_logs_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sessions: {
+        Row: {
+          created_at: string
+          date: string
+          duration_min: number
+          exercises: Json
+          id: string
+          intensity: string
+          short_version: Json
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          duration_min?: number
+          exercises?: Json
+          id?: string
+          intensity?: string
+          short_version?: Json
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          duration_min?: number
+          exercises?: Json
+          id?: string
+          intensity?: string
+          short_version?: Json
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      water_logs: {
+        Row: {
+          id: string
+          logged_at: string
+          ml: number
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          logged_at?: string
+          ml: number
+          user_id: string
+        }
+        Update: {
+          id?: string
+          logged_at?: string
+          ml?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
