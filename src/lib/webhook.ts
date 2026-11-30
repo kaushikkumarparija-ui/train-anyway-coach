@@ -1,3 +1,5 @@
+import { supabase } from "@/integrations/supabase/client";
+
 export type SessionCard = {
   id?: string;
   title: string;
@@ -24,10 +26,19 @@ export async function postToCoach(
     };
   }
   try {
+    // The coach verifies this Supabase access token and takes the user's
+    // identity from it, so nobody can chat as another user by sending their id.
+    // (Sent in the body rather than an Authorization header to keep the
+    // webhook's CORS preflight unchanged.)
+    const { data: sessionData } = await supabase.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+    if (!accessToken) {
+      return { reply: "Your session has expired — please sign in again.", cards: [] };
+    }
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: userId, message }),
+      body: JSON.stringify({ user_id: userId, message, access_token: accessToken }),
     });
     if (!res.ok) throw new Error(`Webhook ${res.status}`);
     const data = (await res.json()) as WebhookReply;
