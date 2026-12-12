@@ -15,7 +15,13 @@ type Props = {
   initialRpe?: Rpe | null;
 };
 
-export function SessionCard({ card, userId, sessionId, initialStatus = null, initialRpe = null }: Props) {
+export function SessionCard({
+  card,
+  userId,
+  sessionId,
+  initialStatus = null,
+  initialRpe = null,
+}: Props) {
   const [status, setStatus] = useState<Status | null>(initialStatus);
   const [rpe, setRpe] = useState<Rpe | null>(initialRpe);
   const [note, setNote] = useState("");
@@ -139,9 +145,7 @@ export function SessionCard({ card, userId, sessionId, initialStatus = null, ini
                   {i + 1}
                 </span>
                 <span className="flex-1 truncate">{ex.name}</span>
-                {ex.detail && (
-                  <span className="text-muted-foreground">{ex.detail}</span>
-                )}
+                {ex.detail && <span className="text-muted-foreground">{ex.detail}</span>}
               </li>
             ))}
           </ul>

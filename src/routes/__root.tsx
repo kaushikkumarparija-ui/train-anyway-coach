@@ -43,7 +43,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <p className="mt-2 text-sm text-muted-foreground">Try again or head home.</p>
         <div className="mt-6 flex justify-center gap-2">
           <button
-            onClick={() => { router.invalidate(); reset(); }}
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
             className="rounded-md gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
           >
             Try again
@@ -64,7 +67,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#1a1d2e" },
       { title: "TrainAnyway — Your AI Fitness Coach" },
-      { name: "description", content: "AI-powered coaching that adapts to your day. Chat, plan, and track workouts anywhere." },
+      {
+        name: "description",
+        content:
+          "AI-powered coaching that adapts to your day. Chat, plan, and track workouts anywhere.",
+      },
       { property: "og:title", content: "TrainAnyway — Your AI Fitness Coach" },
       { property: "og:description", content: "AI-powered coaching that adapts to your day." },
       { property: "og:type", content: "website" },
@@ -86,7 +93,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+      </head>
       <body>
         {children}
         <Scripts />

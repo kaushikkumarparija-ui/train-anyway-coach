@@ -79,7 +79,7 @@ function PlanPage() {
           thumbnail: byId.get(r.id)?.image_url ?? undefined,
         }));
       setSessions(
-        (((rows ?? []) as unknown) as DbSession[]).map((s) => ({
+        ((rows ?? []) as unknown as DbSession[]).map((s) => ({
           id: s.id,
           date: s.scheduled_date,
           title: s.title,
@@ -100,9 +100,7 @@ function PlanPage() {
   return (
     <div className="flex-1 px-4 pb-8 pt-6">
       <header className="mb-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-          This week
-        </p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-primary">This week</p>
         <h1 className="mt-1 font-display text-3xl font-black">Your plan</h1>
       </header>
 
@@ -116,9 +114,7 @@ function PlanPage() {
             const displayExercises = short
               ? (s.short_version?.exercises ?? s.exercises)
               : s.exercises;
-            const displayDuration = short
-              ? (s.short_version?.duration_min ?? 10)
-              : s.duration_min;
+            const displayDuration = short ? (s.short_version?.duration_min ?? 10) : s.duration_min;
 
             return (
               <div
@@ -141,9 +137,7 @@ function PlanPage() {
                     <span>{displayDuration} min</span>
                     {s.short_version?.exercises && (
                       <button
-                        onClick={() =>
-                          setShowShort((v) => ({ ...v, [s.id]: !v[s.id] }))
-                        }
+                        onClick={() => setShowShort((v) => ({ ...v, [s.id]: !v[s.id] }))}
                         className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold text-primary"
                       >
                         {short ? "Full version" : "10-min version"}
@@ -187,7 +181,9 @@ function PlanPage() {
                     userId={user!.id}
                     sessionId={s.id}
                     initialStatus={
-                      s.status && s.status !== "planned" ? (s.status as "done" | "partial" | "skipped") : null
+                      s.status && s.status !== "planned"
+                        ? (s.status as "done" | "partial" | "skipped")
+                        : null
                     }
                     initialRpe={(s.rpe as "too_easy" | "just_right" | "too_hard" | null) ?? null}
                   />

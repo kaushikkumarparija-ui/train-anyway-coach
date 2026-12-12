@@ -50,7 +50,7 @@ function ProgressPage() {
       .eq("user_id", user.id)
       .gte("scheduled_date", startDate)
       .then(({ data }) => {
-        const rows = ((data ?? []) as unknown) as SessionRow[];
+        const rows = (data ?? []) as unknown as SessionRow[];
         const map: Record<string, number> = {};
         rows.forEach((s) => {
           if (!s.scheduled_date) return;
@@ -77,7 +77,9 @@ function ProgressPage() {
       .eq("user_id", user.id)
       .gte("logged_at", startToday.toISOString())
       .then(({ data }) =>
-        setWaterToday((((data ?? []) as unknown) as Water[]).reduce((sum, w) => sum + w.amount_ml, 0)),
+        setWaterToday(
+          ((data ?? []) as unknown as Water[]).reduce((sum, w) => sum + w.amount_ml, 0),
+        ),
       );
   }, [user]);
 

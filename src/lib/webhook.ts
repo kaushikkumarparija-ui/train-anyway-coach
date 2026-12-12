@@ -13,10 +13,7 @@ export type WebhookReply = {
   cards?: SessionCard[];
 };
 
-export async function postToCoach(
-  userId: string,
-  message: string,
-): Promise<WebhookReply> {
+export async function postToCoach(userId: string, message: string): Promise<WebhookReply> {
   const url = import.meta.env.VITE_N8N_CHAT_WEBHOOK as string | undefined;
   if (!url) {
     return {

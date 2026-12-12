@@ -31,7 +31,7 @@ function SettingsPage() {
       .select("user_id, name, telegram_chat_id, quiet_hours")
       .eq("user_id", user.id)
       .maybeSingle()
-      .then(({ data }) => setProfile((data as unknown) as Profile | null));
+      .then(({ data }) => setProfile(data as unknown as Profile | null));
   }, [user]);
 
   const telegramConnected = Boolean(profile?.telegram_chat_id);
@@ -115,7 +115,9 @@ function SettingsPage() {
           </span>
           <div className="flex-1">
             <p className="text-sm font-bold">Quiet hours</p>
-            <p className="text-[11px] text-muted-foreground">No coach messages during this window</p>
+            <p className="text-[11px] text-muted-foreground">
+              No coach messages during this window
+            </p>
           </div>
           <p className="font-display text-sm font-bold tabular-nums">
             {profile?.quiet_hours?.start ?? "—"} → {profile?.quiet_hours?.end ?? "—"}

@@ -124,7 +124,11 @@ function AuthPage() {
           disabled={demoLoading}
           className="flex w-full items-center justify-center gap-2 rounded-xl gradient-primary py-3.5 text-sm font-bold text-primary-foreground shadow-glow transition hover:opacity-95 disabled:opacity-70"
         >
-          {demoLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          {demoLoading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Sparkles className="h-4 w-4" />
+          )}
           Try the demo
         </button>
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
